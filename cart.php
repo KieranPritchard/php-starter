@@ -1,26 +1,30 @@
-<?php
-    // Starts a session
-    session_start();
+<?php 
+    // Starts a new session
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     // Brings in the database
     require __DIR__ . "/includes/php/db.php";
 
     // Extracts the catalog from the database
-    $stmt = $db->prepare("SELECT * FROM products WHERE quantity > ?");
-
-    // Executes the statement 
+    $stmt = $db->prepare("SELECT * FROM products WHERE quantity > 0");
     $stmt->execute();
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Gets the result
-    $catalog = $stmt->fetch();
+    // Indexes products by integer ID so $catalog[$id] resolves to the right row
+    $catalog = array();
+    foreach ($rows as $row) {
+        $catalog[(int) $row["id"]] = $row;
+    }
     
     // Prepares the cart pages variables
-    $cartItems = $_SESSION['cart'] ?? array();
+    $cart_items = $_SESSION['cart'] ?? array();
     $subtotal = 0.00;
-    $freeShippingThreshold = 50.00;
+    $free_shipping_threshold = 50.00;
 
     // Adds the card items prices to the subtotal
-    foreach ($cartItems as $id => $qty) {
+    foreach ($cart_items as $id => $qty) {
         if (!isset($catalog[$id]) || (int) $qty <= 0) {
             unset($cartItems[$id]);
         } else {
@@ -29,9 +33,10 @@
     }
 
     // Returns the subototal and total
-    $shipping = ($subtotal === 0.00 || $subtotal >= $freeShippingThreshold) ? 0.00 : 4.99;
+    $shipping = ($subtotal === 0.00 || $subtotal >= $free_shipping_threshold) ? 0.00 : 4.99;
     $total = $subtotal + $shipping;
 ?>
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -40,17 +45,13 @@
     <title>Your Cart — BrandStore</title>
     <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .page-header {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-        }
-    </style>
+    <link rel="stylesheet" href="./includes/css/style.css">
 </head>
 <body class="d-flex flex-column min-vh-100 bg-light">
 
     <!-- HEADER & NAVIGATION BAR -->
     <div class="page-header text-white">
-        <?php include 'navbar.php'; ?>
+        <?php include __DIR__ . "/includes/partials/navbar.php" ?>
     </div>
 
     <!--SHOPPING CART CONTENT-->
@@ -59,13 +60,13 @@
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-2">
                 <div>
                     <h1 class="h2 fw-bold mb-0">Shopping Cart</h1>
-                    <small class="text-muted">Free UK delivery on orders over £<?= number_format($freeShippingThreshold, 2) ?></small>
+                    <small class="text-muted">Free UK delivery on orders over £<?= number_format($free_shipping_threshold, 2) ?></small>
                 </div>
                 <a href="index.php#shop" class="btn btn-outline-dark btn-sm">&larr; Continue Shopping</a>
             </div>
 
             <!-- Empty Cart State (toggled via JS when last item is removed) -->
-            <div id="empty-cart-state" class="card border-0 shadow-sm rounded-4 p-5 text-center <?= empty($cartItems) ? '' : 'd-none' ?>">
+            <div id="empty-cart-state" class="card border-0 shadow-sm rounded-4 p-5 text-center <?= empty($cart_items) ? '' : 'd-none' ?>">
                 <div class="card-body">
                     <h2 class="h4 fw-bold mb-2">Your cart is currently empty</h2>
                     <p class="text-muted mb-4">Explore our latest arrivals and add items to get started.</p>
@@ -74,32 +75,32 @@
             </div>
 
             <!-- Populated Cart Layout -->
-            <div id="cart-content" class="row g-4 <?= empty($cartItems) ? 'd-none' : '' ?>">
+            <div id="cart-content" class="row g-4 <?= empty($cart_items) ? 'd-none' : '' ?>">
                 <!-- Cart Items List -->
                 <div class="col-lg-8">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
                         <div class="card-body p-0">
                             <div class="list-group list-group-flush" id="cart-items-list">
-                                <?php foreach ($cartItems as $id => $qty): ?>
+                                <?php foreach ($cart_items as $id => $qty): ?>
                                     <?php
                                         $product = $catalog[$id];
                                         $qty = (int) $qty;
-                                        $lineTotal = $product['price'] * $qty;
+                                        $line_total = $product['price'] * $qty;
                                     ?>
                                     <div class="list-group-item p-4 cart-item-row" data-product-id="<?= (int) $id ?>">
                                         <div class="row align-items-center g-3">
                                             <!-- Thumbnail -->
                                             <div class="col-3 col-sm-2">
-                                                <img src="<?= htmlspecialchars($product['image'], ENT_QUOTES, 'UTF-8') ?>"
+                                                <img src="<?= htmlspecialchars($product['image']) ?>"
                                                      class="img-fluid rounded-3 object-fit-cover w-100"
                                                      style="height: 80px;"
-                                                     alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>">
+                                                     alt="<?= htmlspecialchars($product['name']) ?>">
                                             </div>
 
                                             <!-- Product Info -->
                                             <div class="col-9 col-sm-4">
-                                                <small class="text-muted d-block"><?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?></small>
-                                                <h2 class="h6 fw-bold mb-1"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></h2>
+                                                <small class="text-muted d-block"><?= htmlspecialchars($product['category']) ?></small>
+                                                <h2 class="h6 fw-bold mb-1"><?= htmlspecialchars($product['name']) ?></h2>
                                                 <span class="text-muted small">£<?= number_format($product['price'], 2) ?> each</span>
                                             </div>
 
@@ -118,7 +119,7 @@
 
                                             <!-- Line Total + Remove -->
                                             <div class="col-6 col-sm-3 text-end">
-                                                <div class="fw-bold fs-6 line-total">£<?= number_format($lineTotal, 2) ?></div>
+                                                <div class="fw-bold fs-6 line-total">£<?= number_format($line_total, 2) ?></div>
                                                 <button type="button" class="btn btn-link btn-sm text-danger text-decoration-none p-0 remove-item-btn">
                                                     Remove
                                                 </button>
@@ -156,7 +157,7 @@
                                 <span class="fw-bold fs-4" id="cart-total">£<?= number_format($total, 2) ?></span>
                             </div>
 
-                            <a href="checkout.php" class="btn btn-dark btn-lg w-100 fw-semibold">
+                            <a href="./includes/php/checkout.php" class="btn btn-dark btn-lg w-100 fw-semibold">
                                 Proceed to Checkout
                             </a>
                         </div>
@@ -167,12 +168,15 @@
     </main>
 
     <!--FOOTER-->
-    <?php include './includes/partials/footer.php'; ?>
+    <?php include __DIR__ . '/includes/partials/footer.php'; ?>
 
     <!-- Bootstrap 5.3 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- AJAX Cart Update & Remove Logic -->
-    <script src="/includes/js/cart.js"></script>
+    <script src="./includes/js/cart.js"></script>
+    <script src="./includes/js/addToCart.js"></script>
+
+    <?php include __DIR__ . '/includes/partials/toast.php'; ?>
 </body>
 </html>
