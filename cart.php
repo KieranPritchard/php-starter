@@ -15,7 +15,7 @@
     // Indexes products by integer ID so $catalog[$id] resolves to the right row
     $catalog = array();
     foreach ($rows as $row) {
-        $catalog[(int) $row["id"]] = $row;
+        $catalog[$row["id"]] = $row;
     }
     
     // Prepares the cart pages variables
@@ -25,10 +25,10 @@
 
     // Adds the card items prices to the subtotal
     foreach ($cart_items as $id => $qty) {
-        if (!isset($catalog[$id]) || (int) $qty <= 0) {
-            unset($cartItems[$id]);
+        if (!isset($catalog[$id]) || $qty <= 0) {
+            unset($cart_items[$id]);
         } else {
-            $subtotal += $catalog[$id]['price'] * (int) $qty;
+            $subtotal += $catalog[$id]['price'] * $qty;
         }
     }
 
@@ -42,10 +42,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Your Cart — BrandStore</title>
-    <!-- Bootstrap 5.3 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="./includes/css/style.css">
+    <title>Dorset Dynamic Diving | Your Cart</title>
+    <?php include __DIR__ . "/includes/partials/stylesheets.php" ?>
 </head>
 <body class="d-flex flex-column min-vh-100 bg-light">
 
@@ -84,17 +82,19 @@
                                 <?php foreach ($cart_items as $id => $qty): ?>
                                     <?php
                                         $product = $catalog[$id];
-                                        $qty = (int) $qty;
+                                        $qty = $qty;
                                         $line_total = $product['price'] * $qty;
                                     ?>
-                                    <div class="list-group-item p-4 cart-item-row" data-product-id="<?= (int) $id ?>">
+                                    <div class="list-group-item p-4 cart-item-row" data-product-id="<?= $id ?>">
                                         <div class="row align-items-center g-3">
                                             <!-- Thumbnail -->
                                             <div class="col-3 col-sm-2">
-                                                <img src="<?= htmlspecialchars($product['image']) ?>"
-                                                     class="img-fluid rounded-3 object-fit-cover w-100"
-                                                     style="height: 80px;"
-                                                     alt="<?= htmlspecialchars($product['name']) ?>">
+                                                <img 
+                                                    src="<?= htmlspecialchars($product['image']) ?>"
+                                                    class="img-fluid rounded-3 object-fit-cover w-100"
+                                                    style="height: 80px;"
+                                                    alt="<?= htmlspecialchars($product['name']) ?>"
+                                                >
                                             </div>
 
                                             <!-- Product Info -->
@@ -108,11 +108,13 @@
                                             <div class="col-6 col-sm-3">
                                                 <div class="input-group input-group-sm" style="max-width: 120px;">
                                                     <button type="button" class="btn btn-outline-secondary qty-btn" data-delta="-1" aria-label="Decrease quantity">&minus;</button>
-                                                    <input type="number"
-                                                           class="form-control text-center qty-input"
-                                                           value="<?= $qty ?>"
-                                                           min="1"
-                                                           aria-label="Quantity">
+                                                    <input 
+                                                        type="number"
+                                                        class="form-control text-center qty-input"
+                                                        value="<?= $qty ?>"
+                                                        min="1"
+                                                        aria-label="Quantity"
+                                                    >
                                                     <button type="button" class="btn btn-outline-secondary qty-btn" data-delta="1" aria-label="Increase quantity">+</button>
                                                 </div>
                                             </div>
@@ -138,11 +140,13 @@
                         <div class="card-body p-0">
                             <h2 class="h5 fw-bold mb-4">Order Summary</h2>
 
+                            <!-- Subtotal -->
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-muted">Subtotal</span>
                                 <span class="fw-semibold" id="cart-subtotal">£<?= number_format($subtotal, 2) ?></span>
                             </div>
-
+                            
+                            <!-- Shipping -->
                             <div class="d-flex justify-content-between mb-3">
                                 <span class="text-muted">Shipping</span>
                                 <span class="fw-semibold" id="cart-shipping">
@@ -152,6 +156,7 @@
 
                             <hr>
 
+                            <!-- Total -->
                             <div class="d-flex justify-content-between align-items-center mb-4">
                                 <span class="fw-bold fs-5">Total</span>
                                 <span class="fw-bold fs-4" id="cart-total">£<?= number_format($total, 2) ?></span>
@@ -170,13 +175,11 @@
     <!--FOOTER-->
     <?php include __DIR__ . '/includes/partials/footer.php'; ?>
 
-    <!-- Bootstrap 5.3 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <?php include __DIR__ . '/includes/partials/toast.php'; ?>
+    <?php include __DIR__ . "/includes/partials/animation_scripts.php"; ?>
 
     <!-- AJAX Cart Update & Remove Logic -->
     <script src="./includes/js/cart.js"></script>
     <script src="./includes/js/addToCart.js"></script>
-
-    <?php include __DIR__ . '/includes/partials/toast.php'; ?>
 </body>
 </html>
