@@ -1,0 +1,133 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root {
+    --50: #E5F4FF;
+    --100: #CCE8FF;
+    --200: #99D1FF;
+    --300: #66BAFF;
+    --400: #33A3FF;
+    --500: #008CFF;
+    --600: #0070CC;
+    --700: #005499;
+    --800: #003866;
+    --900: #001C33;
+    --950: #001424;
+}
+
+/* Typeface settings*/
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Inter", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-style: bold;
+}
+
+* {
+    font-family: "Noto Sans", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+    font-variation-settings: "wdth" 100;
+    color: var(--950);
+}
+
+/* Text colours */
+.text-primary{
+    color: var(--500) !important;
+}
+
+/* Sets the background colours */
+.bg-primary{
+    background-color: var(--500) !important;
+}
+
+.bg-light{
+    background-color: var(--50) !important;
+}
+
+.bg-dark{
+    background-color: var(--800) !important;
+}
+
+/* Custom styled buttons */
+.btn-primary{
+    background-color: var(--500);
+    border-color: var(--600);
+}
+
+.btn-primary:hover{
+    background-color: var(--600);
+    border-color: var(--600);
+}
+
+.btn-outline-primary{
+    background-color: transparent;
+    color: var(--600);
+    border: 2px solid var(--600);
+}
+
+.bi{
+    color: inherit;
+}
+
+
+.btn-outline-primary:hover{
+    background-color: var(--600);
+    border: 2px solid var(--600);
+}
+
+.btn-dark{
+    background-color: var(--800);
+    border-color: var(--800);
+}
+
+.btn-dark:hover{
+    background-color: var(--900);
+    border-color: var(--900);
+}
+
+.btn-outline-dark{
+    background-color: transparent;
+    color: var(--800);
+    border: 2px solid var(--800);
+}
+
+.btn-outline-dark:hover{
+    background-color: var(--800);
+    border: 2px solid var(--800);
+}
+
+/* Wrapper for the top page jumbotron */
+.hero-wrapper {
+    background: linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.65)), url("../resources/images/main.jpg") center / cover no-repeat;
+}
+
+/* Header sections for the pages */
+.page-header {
+    background: linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.65)), url("../resources/images/main.jpg") center / cover no-repeat;
+}
+
+.auth-header {
+    background: linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.65)), url("../resources/images/main.jpg") center / cover no-repeat;
+}
+
+.admin-header {
+    background: linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.65)), url("../resources/images/main.jpg") center / cover no-repeat;
+}
+
+/* CMS page styling */
+.table-cell-input {
+    min-width: 130px;
+}
+
+
+/* Handles the gallery styling*/
+#galleryCarousel .carousel-inner {
+    aspect-ratio: 16 / 8; /* same proportion as 2 / 1 */
+}
+
+#galleryCarousel .carousel-item,
+#galleryCarousel .carousel-item img {
+    height: 100%;
+}
