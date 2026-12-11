@@ -12,14 +12,14 @@
     }
 
     // Stores the user id
-    $user_id = (int) $_SESSION["user_id"];
+    $user_id = $_SESSION["user_id"];
 
     // Stores the user details
     $user_stmt = $db->prepare("SELECT * FROM users WHERE id = ? LIMIT 1");
     $user_stmt->execute([$user_id]);
     $user = $user_stmt->fetch();
 
-    // Fetch recent orders / bookings
+    // Fetch recent orders
     $orders_stmt = $db->prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT 5");
     $orders_stmt->execute([$user_id]);
     $orders = $orders_stmt->fetchAll();
@@ -30,11 +30,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Account | Dorset Dynamic Divers</title>
+    <title>My Account</title>
     <!-- Bootstrap css and custom css file -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
-    <link rel="stylesheet" href="./includes/css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <?php include __DIR__ . "/includes/partials/stylesheets.php" ?>
 </head>
 <body class="bg-light">
     <!-- Hero Header -->
@@ -46,13 +44,13 @@
                 <div class="row justify-content-center">
                     <div class="col-lg-8">
                         <span class="text-uppercase text-primary fw-semibold small" style="letter-spacing: 0.08em;">
-                            Diver Portal
+                            Account Portal
                         </span>
-                        <h1 class="display-4 fw-bold tracking-tight mt-2 mb-3">
-                            Welcome back, <?= htmlspecialchars($user["first_name"] ?? "Diver") ?>
+                        <h1 class="text-white display-4 fw-bold tracking-tight mt-2 mb-3">
+                            Welcome back, <?= htmlspecialchars($user["full_name"] ?? "Member") ?>
                         </h1>
                         <p class="fs-5 text-light opacity-75 mb-0">
-                            Manage your profile, dive certification details, membership, and orders
+                            Manage your profile details, security settings, and recent orders
                         </p>
                     </div>
                 </div>
@@ -65,15 +63,15 @@
         <div class="container py-4">
             <div class="row g-4">
 
-                <!-- Left Sidebar: Diver Summary Card -->
+                <!-- Left Sidebar: Account Summary Card -->
                 <div class="col-lg-4">
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4">
                         <div class="card-body p-4 text-center">
-                            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
-                                <i class="fa-solid fa-mask-snorkel fa-2x"></i>
+                            <div class="rounded-circle bg-primary text-black bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <i class="bi bi-person-circle"></i>
                             </div>
                             <h2 class="h5 fw-bold text-dark mb-1">
-                                <?= htmlspecialchars($user["full_name"]) ?>
+                                <?= htmlspecialchars($user["full_name"] ?? "Member") ?>
                             </h2>
                             <p class="text-muted small mb-3">
                                 <?= htmlspecialchars($user["email"] ?? "") ?>
@@ -93,7 +91,7 @@
 
                         <div class="card-footer bg-transparent border-0 p-4 pt-0">
                             <a href="logout.php" class="btn btn-outline-danger rounded-3 py-2 fw-semibold w-100">
-                                <i class="fa-solid fa-right-from-bracket me-2"></i>Log Out
+                                <i class="bi bi-box-arrow-right"></i> Log Out
                             </a>
                         </div>
                     </div>
@@ -102,13 +100,13 @@
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
                         <div class="list-group list-group-flush">
                             <a href="#account-details" class="list-group-item list-group-item-action py-3 px-4 fw-semibold">
-                                <i class="fa-solid fa-user me-2 text-primary"></i> Personal Details
+                                <i class="bi bi-person me-2 text-primary"></i> Personal Details
                             </a>
                             <a href="#order-history" class="list-group-item list-group-item-action py-3 px-4 fw-semibold">
-                                <i class="fa-solid fa-bag-shopping me-2 text-primary"></i> Orders & Trips
+                                <i class="bi bi-bag me-2 text-primary"></i> Order History
                             </a>
                             <a href="#security" class="list-group-item list-group-item-action py-3 px-4 fw-semibold">
-                                <i class="fa-solid fa-lock me-2 text-primary"></i> Password & Security
+                                <i class="bi bi-lock me-2 text-primary"></i> Password & Security
                             </a>
                         </div>
                     </div>
@@ -144,16 +142,16 @@
                         </div>
                     </div>
 
-                    <!-- Order & Trip History Card -->
+                    <!-- Order History Card -->
                     <div id="order-history" class="card border-0 shadow-sm rounded-4 bg-white mb-4">
                         <div class="card-body p-4">
                             <div class="d-flex justify-content-between align-items-center mb-4">
                                 <div>
                                     <span class="text-uppercase text-primary fw-semibold small" style="letter-spacing: 0.08em;">Activity</span>
-                                    <h3 class="h4 fw-bold mt-1 mb-0">Recent Orders & Trip Bookings</h3>
+                                    <h3 class="h4 fw-bold mt-1 mb-0">Recent Orders</h3>
                                 </div>
                                 <a href="products.php" class="btn btn-outline-dark rounded-pill btn-sm px-3">
-                                    Browse Shop
+                                    Browse Catalog
                                 </a>
                             </div>
 
@@ -172,10 +170,10 @@
                                         <tbody>
                                             <?php foreach ($orders as $order): ?>
                                                 <tr>
-                                                    <td class="fw-semibold"><?= htmlspecialchars($order["order_number"]) ?></td>
+                                                    <td class="fw-semibold"><?= htmlspecialchars($order["id"]) ?></td>
                                                     <td><?= htmlspecialchars($order["item_summary"]) ?></td>
                                                     <td class="text-muted small"><?= htmlspecialchars(date("d M Y", strtotime($order["created_at"]))) ?></td>
-                                                    <td class="fw-bold"><?= htmlspecialchars($order["total"]) ?></td>
+                                                    <td class="fw-bold">£<?= htmlspecialchars($order["total"]) ?></td>
                                                     <td>
                                                         <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
                                                             <?= htmlspecialchars($order["status"]) ?>
@@ -188,9 +186,9 @@
                                 </div>
                             <?php else: ?>
                                 <div class="text-center py-4">
-                                    <p class="text-muted mb-3">You haven't placed any orders or booked any dive trips yet.</p>
+                                    <p class="text-muted mb-3">You haven't placed any orders yet.</p>
                                     <a href="products.php" class="btn btn-primary rounded-3 px-4 fw-semibold">
-                                        Explore Products & Trips
+                                        Explore Catalog
                                     </a>
                                 </div>
                             <?php endif; ?>
@@ -235,10 +233,7 @@
 
     <!-- Footer -->
     <?php include __DIR__ . "/includes/partials/footer.php" ?>
-
-    <!-- Bootstrap javascript bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
-
+    <?php include __DIR__ . "/includes/partials/animation_scripts.php" ?>
     <?php include __DIR__ . "/includes/partials/toast.php" ?>
 
     <!-- AJAX Cart Update & Remove Logic -->
