@@ -1,19 +1,7 @@
-"use strict";
+"use strict"
 
-// Stores custom rules used for this form
-const customRules = {
-    // handles the confirm passwords
-    confirmPassword: (field, form) => {
-        // Extracts the password field
-        const password = form.querySelector('[name="password"]')
-        
-        // Checks if the password is entered
-        if (!password) return ""
-
-        // Returns the error if there is any
-        return field.value === password.value ? "" : "Passwords must match."
-    },
-}
+// Custom rules used for this form
+const customRules = {}
 
 // Gets the feedback elements
 function getFeedbackElement(field) {
@@ -57,8 +45,7 @@ function validateField(field, form) {
         if (valid) {
             feedback.textContent = feedback.dataset.defaultMessage;
         } else {
-            feedback.textContent =
-                customMessage || field.validationMessage || feedback.dataset.defaultMessage;
+            feedback.textContent = customMessage || field.validationMessage || feedback.dataset.defaultMessage;
         }
     }
 
