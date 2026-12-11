@@ -28,58 +28,71 @@ $reviews = array(
 );
 ?>
 
-<section id="reviews" class="py-5 bg-light">
-    <div class="container py-4">
-        <!-- Section Heading -->
-        <div class="row justify-content-center text-center mb-5">
-            <div class="col-lg-7">
-                <span class="text-uppercase text-primary fw-semibold small">Customer Reviews</span>
-                <h2 class="display-6 fw-bold mt-1 mb-2">Trusted by everyday customers</h2>
-                <p class="text-muted fs-5 mb-0">
-                    Rated <strong>4.9 / 5</strong> across verified orders.
-                </p>
+<!-- Section for the different reviews -->
+    <section id="reviews" class="py-5 bg-light">
+        <div class="container py-4">
+            <!-- Section Heading -->
+            <div class="row justify-content-center text-center mb-5">
+                <div class="col-lg-7">
+                    <span class="text-uppercase text-primary fw-semibold small fade-in">Customer Reviews</span>
+                    <h2 class="display-6 fw-bold mt-1 mb-2 fade-in">Trusted by everyday customers</h2>
+                    <p class="text-muted fs-5 mb-0 fade-in">
+                        Rated <strong>4.9 / 5</strong> across verified orders.
+                    </p>
+                </div>
             </div>
-        </div>
 
-        <!-- 3-Column Review Cards -->
-        <div class="row g-4">
-            <?php foreach ($reviews as $review): ?>
-                <?php
-                $rating = max(1, min(5, (int) $review["rating"]));
-                $stars = str_repeat("★", $rating) . str_repeat("☆", 5 - $rating);
-                ?>
-                <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
-                        <div class="card-body d-flex flex-column p-0">
-                            <!-- Star Rating & Verified Badge -->
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="text-warning fs-5" aria-label="<?= $rating ?> out of 5 stars">
-                                    <?= $stars ?>
-                                </span>
-                                <?php if (!empty($review["verified"])): ?>
-                                    <span class="badge bg-success-subtle text-success-emphasis rounded-pill">
-                                        Verified Buyer
-                                    </span>
-                                <?php endif; ?>
-                            </div>
+            <!-- 3-Column Review Cards -->
+            <div class="row g-4 stagger-row">
+                <?php if (empty($reviews)): ?>
+                    <div class="col-12">
+                        <p class="text-muted mb-0">No reviews yet.</p>
+                    </div>
+                <?php else: ?>
+                    <?php foreach ($reviews as $review): ?>
+                        <?php
+                            $rating = max(1, min(5, ($review["rating"] ?? 5)));
+                            $stars = str_repeat("★", $rating) . str_repeat("☆", 5 - $rating);
+                            $isVerified = ($review["verified"] ?? 0) === 1;
 
-                            <!-- Review Quote -->
-                            <p class="text-dark mb-4">
-                                “<?= htmlspecialchars($review["quote"], ENT_QUOTES, 'UTF-8') ?>”
-                            </p>
+                            $quote = htmlspecialchars($review["quote"]);
+                            $name = htmlspecialchars($review["name"]);
+                            $location = htmlspecialchars($review["location"]);
+                            $product = htmlspecialchars($review["product"]);
+                        ?>
+                        <div class="col-md-4">
+                            <div class="card review-card h-100 border-0 shadow-sm rounded-4 p-4">
+                                <div class="card-body d-flex flex-column p-0">
+                                    <!-- Star Rating & Verified Badge -->
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span class="text-warning fs-5" aria-label="<?= $rating ?> out of 5 stars">
+                                            <?= $stars ?>
+                                        </span>
+                                        <?php if ($isVerified): ?>
+                                            <span class="badge bg-success-subtle text-success-emphasis rounded-pill">
+                                                Verified Buyer
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
 
-                            <!-- Reviewer & Purchased Item -->
-                            <div class="mt-auto pt-3 border-top">
-                                <div class="fw-bold"><?= htmlspecialchars($review["name"], ENT_QUOTES, 'UTF-8') ?></div>
-                                <small class="text-muted d-block">
-                                    <?= htmlspecialchars($review["location"], ENT_QUOTES, 'UTF-8') ?> ·
-                                    Purchased <em><?= htmlspecialchars($review["product"], ENT_QUOTES, 'UTF-8') ?></em>
-                                </small>
+                                    <!-- Review Quote -->
+                                    <p class="text-dark mb-4">
+                                        “<?= $quote ?>”
+                                    </p>
+
+                                    <!-- Reviewer & Purchased Item -->
+                                    <div class="mt-auto pt-3 border-top">
+                                        <div class="fw-bold"><?= $name ?></div>
+                                        <small class="text-muted d-block">
+                                            <?= $location ?> ·
+                                            Purchased <em><?= $product ?></em>
+                                        </small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            <?php endforeach; ?>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
